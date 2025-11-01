@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #0f1116cc;
+      --panel-strong: #0f1116f2;
+      --text: #e9edf1;
+      --shh: #a9b1bb;
+      --accent: #8aa9ff;
+      --ok: #37d67a;
+      --bad: #ff5c7a;
+      --border: rgba(255, 255, 255, .12);
+      --glow: 0 10px 30px -6px rgba(138, 169, 255, .35);
+      --radius: 22px;
+      --speed: 320ms;
+      --dot: rgba(255, 255, 255, .18);
+      --s: 1;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -20%, #1d2240 0%, transparent 55%),
+        radial-gradient(900px 480px at 120% 100%, #132a3a 0%, transparent 60%),
+        linear-gradient(180deg, #0a0b0f 0%, #0c0d12 100%);
+    }
+
+    .bg {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      perspective: 1400px;
+      perspective-origin: 40% 40%;
+      padding-block: 24px;
+    }
+
+    .board {
+      width: min(1100px, 92vw);
+      border-radius: calc(var(--radius) + 8px);
+      transform-style: preserve-3d;
+      transform: scale(var(--s)) rotateX(2deg) rotateY(-18deg) translateZ(0);
+      transition: transform var(--speed) ease, filter var(--speed) ease;
+      filter: drop-shadow(0 30px 80px rgba(0, 0, 0, .45));
+      will-change: transform;
+    }
+
+    .board[data-tilt="on"] {
+      transition: transform 120ms ease
+    }
+
+    .fx1 {
+      position: relative;
+      background: linear-gradient(180deg, var(--panel), var(--panel-strong));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px) saturate(130%);
+      box-shadow: var(--glow);
+      overflow: hidden;
+    }
+
+    .fx1::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at center, var(--dot) 1px, transparent 1.2px);
+      background-size: 18px 18px;
+      opacity: .6;
+      mask: radial-gradient(120% 120% at 50% 50%, #000 55%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .gridt {
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap: 24px;
+      padding: 28px;
+    }
+
+    .left {
+      padding: 18px;
+      border-radius: calc(var(--radius) - 8px);
+      background: linear-gradient(180deg, #0e1220cc, #0e1118cc);
+      border: 1px solid rgba(255, 255, 255, .06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left h1 {
+      font-weight: 800;
+      letter-spacing: .2px;
+      margin: 4px 0 8px;
+      font-size: clamp(26px, 3.2vw, 36px)
+    }
+
+    .left p {
+      color: var(--shh);
+      line-height: 1.55;
+      margin: 0 0 10px
+    }
+
+    .gradcirc {
+      position: absolute;
+      right: -120px;
+      bottom: -120px;
+      width: 340px;
+      height: 340px;
+      filter: blur(40px) saturate(160%);
+      background:
+        radial-gradient(closest-side at 30% 30%, #6be7ff88, transparent 70%),
+        radial-gradient(closest-side at 70% 65%, #8aa9ff88, transparent 70%),
+        radial-gradient(closest-side at 60% 30%, #00ffc888, transparent 70%);
+      opacity: .6;
+      transform: translateZ(60px);
+      animation: float 9s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateZ(60px) translateY(0)
+      }
+
+      50% {
+        transform: translateZ(60px) translateY(-16px)
+      }
+    }
+
+    .auth {
+      position: relative;
+      padding: 18px;
+      border-radius: calc(var(--radius) - 8px);
+      border: 1px solid rgba(255, 255, 255, .08);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 40%),
+        linear-gradient(180deg, #0b0d14aa, #0b0d14cc);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: #0b0e1499;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--shh);
+      transition: background var(--speed), color var(--speed), transform var(--speed);
+      user-select: none
+    }
+
+    .tab.active {
+      background: linear-gradient(180deg, #121727, #0f1324);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06)
+    }
+
+    .tab:active {
+      transform: scale(.98)
+    }
+
+    form {
+      display: grid;
+      gap: 10px
+    }
+
+    .row {
+      display: grid;
+      gap: 6px;
+      overflow: none;
+    }
+
+    iconify-icon {
+      transition: color ease-in-out 0.3s;
+    }
+
+    .form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0b0e1499;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 0.5px solid rgba(255, 255, 255, .12);
+      transition: border var(--speed), box-shadow var(--speed), background var(--speed)
+    }
+
+    .form:focus-within {
+      border-color: rgba(136, 170, 255, .9);
+      box-shadow: 0 0 0 6px rgba(136, 170, 255, .08);
+      background: #0b0e14cc
+    }
+
+    .form:focus-within iconify-icon {
+      color: white;
+    }
+
+    .form iconify-icon {
+      font-size: 20px;
+      color: var(--shh)
+    }
+
+    .form input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      font-size: 15px
+    }
+
+    .toggle-eye {
+      cursor: pointer;
+      opacity: .8;
+      transition: opacity var(--speed), transform var(--speed)
+    }
+
+    .toggle-eye:hover {
+      opacity: 1;
+      transform: scale(1.05)
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      font-weight: 800;
+      color: #0a0c12;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, var(--accent), #587cff);
+      transition: transform var(--speed), box-shadow var(--speed);
+      user-select: none;
+
+    }
+
+    .btn:hover {
+      transform: translateY(-2px)
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(.99)
+    }
+
+    .btn.alt {
+      background: linear-gradient(180deg, #1b2139, #151a2d);
+      color: var(--text);
+      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    .shh {
+      color: var(--shh);
+      font-size: 13px;
+      user-select: none
+    }
+
+    .requirements {
+      max-height: 0;
+      opacity: 0;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 0 dashed rgba(255, 255, 255, .12);
+      background: #0b0e1499;
+      overflow: hidden;
+      transition: max-height var(--speed), opacity var(--speed), padding var(--speed), border var(--speed);
+    }
+
+    .requirements.show {
+      margin-top: 4px;
+      max-height: 200px;
+      opacity: 1;
+      padding: 10px 12px;
+      border: 1px dashed rgba(255, 255, 255, .12);
+    }
+
+    @media (min-width:560px) {
+      .requirements.show {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px
+      }
+    }
+
+    .req {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--shh)
+    }
+
+    .req iconify-icon {
+      font-size: 18px
+    }
+
+    .req.ok {
+      color: var(--ok)
+    }
+
+    .req.bad {
+      color: var(--bad)
+    }
+
+    .forms {
+      position: relative;
+      min-height: 312px
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateX(20px) translateZ(30px);
+      pointer-events: none;
+      transition: opacity var(--speed) ease, transform var(--speed) cubic-bezier(.2, .7, .2, 1)
+    }
+
+    .panel.active {
+      opacity: 1;
+      transform: translateX(0) translateZ(50px);
+      pointer-events: auto
+    }
+
+    .msg {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: linear-gradient(180deg, #0e152a, #0b0f1f);
+      border: 1px solid rgba(255, 255, 255, .12);
+      padding: 12px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--speed), opacity var(--speed)
+    }
+
+    .msg.show {
+      transform: translateY(0);
+      opacity: 1
+    }
+
+    .success {
+      color: var(--ok)
+    }
+
+    .error {
+      color: var(--bad)
+    }
+
+    .board {
+      animation: rise .8s cubic-bezier(.2, .7, .2, 1) both .15s
+    }
+
+    .signup {
+      overflow: hidden;
+    }
+
+    @keyframes rise {
+      from {
+        transform: scale(var(--s)) translateZ(-40px) rotateX(6deg) rotateY(-24deg);
+        opacity: 0
+      }
+
+      to {
+        transform: scale(var(--s)) translateZ(0) rotateX(2deg) rotateY(-18deg);
+        opacity: 1
+      }
+    }
+
+    @media (max-width:920px) {
+      .gridt {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 22px
+      }
+
+      .board {
+        transform: scale(var(--s)) rotateX(1deg) rotateY(-6deg)
+      }
+
+      .left {
+        order: 2
+      }
+
+      .auth {
+        order: 1
+      }
+    }
+
+    .shh li,
+    .tp {
+      color: var(--ok);
+    }
+
+    #signout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      text-align: center;
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg">
+    <div class="board" id="board">
+      <div class="fx1">
+        <div class="gridt">
+          <section class="left">
+            <div class="shh" style="display:flex;align-items:center;gap:8px;user-select: none"><iconify-icon class="tp"
+                icon="solar:shield-check-linear"></iconify-icon style=> Secure • Local Storage</div>
+            <h1 style="user-select: none">Welcome back</h1>
+            <p style="user-select: none">Sign in to your dashboard or create an account. All information is hashed and
+              saved to local storage for
+              ease of testing purposes.</p>
+            <ul class="shh" style="margin:8px 0 0;padding-left:18px;line-height:1.6;user-select: none">
+              <li>SHA-256 Secured</li>
+              <li>Local Storage for Demo Purposes</li>
+              <li>Steve da goat</li>
+            </ul>
+            <div class="gradcirc"></div>
+          </section>
+
+          <section class="auth">
+            <div class="tabs" role="tablist">
+              <div class="tab active" data-tab="signin"><iconify-icon icon="solar:login-2-linear"></iconify-icon> Sign
+                In</div>
+              <div class="tab" data-tab="signup"><iconify-icon icon="solar:user-plus-linear"></iconify-icon> Create
+                Account</div>
+            </div>
+
+            <div class="forms">
+              <form id="signin" class="panel active" autocomplete="on">
+                <div class="row">
+                  <label class="shh">Email</label>
+                  <div class="form">
+                    <iconify-icon icon="solar:letter-linear"></iconify-icon>
+                    <input id="si_email" type="email" placeholder="you@example.com" required>
+                  </div>
+                </div>
+                <div class="row">
+                  <label class="shh">Password</label>
+                  <div class="form">
+                    <iconify-icon icon="solar:shield-keyhole-linear"></iconify-icon>
+                    <input id="si_pass" type="password" placeholder="••••••••" required minlength="1">
+                    <iconify-icon id="si_toggle" class="toggle-eye" icon="solar:eye-closed-linear"></iconify-icon>
+                  </div>
+                </div>
+                <button class="btn" type="submit">Sign In</button>
+                <button class="btn alt" type="button" id="demoFill">Quick-fill (Test info)</button>
+              </form>
+
+              <form id="signup" class="panel" autocomplete="off">
+                <div class="row">
+                  <label class="shh">Name</label>
+                  <div class="form">
+                    <iconify-icon icon="solar:user-linear"></iconify-icon>
+                    <input id="su_name" type="text" placeholder="Your name" required>
+                  </div>
+                </div>
+                <div class="row">
+                  <label class="shh">Email</label>
+                  <div class="form">
+                    <iconify-icon icon="solar:letter-linear"></iconify-icon>
+                    <input id="su_email" type="email" placeholder="you@example.com" required>
+                  </div>
+                </div>
+                <div class="row">
+                  <label class="shh">Password</label>
+                  <div class="form">
+                    <iconify-icon icon="ri:lock-password-line"></iconify-icon>
+                    <input id="su_pass" type="password" placeholder="Enter At least 8 characters" required>
+                    <iconify-icon id="su_toggle1" class="toggle-eye" icon="solar:eye-closed-linear"></iconify-icon>
+                  </div>
+
+                  <div class="requirements" id="req">
+                    <div class="req bad" data-k="len"><iconify-icon icon="line-md:close"></iconify-icon> At least 8
+                      characters</div>
+                    <div class="req bad" data-k="up"><iconify-icon icon="line-md:close"></iconify-icon> Contains an
+                      uppercase letter</div>
+                    <div class="req bad" data-k="low"><iconify-icon icon="line-md:close"></iconify-icon> Contains a
+                      lowercase letter</div>
+                    <div class="req bad" data-k="num"><iconify-icon icon="line-md:close"></iconify-icon> Contains a
+                      number</div>
+                    <div class="req bad" data-k="sym"><iconify-icon icon="line-md:close"></iconify-icon> Contains a
+                      symbol</div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <label class="shh">Confirm Password</label>
+                  <div class="form" id="confirmField">
+                    <iconify-icon icon="ic:baseline-done-all"></iconify-icon>
+                    <input id="su_confirm" type="password" placeholder="Confirm password" required>
+                    <iconify-icon id="su_toggle2" class="toggle-eye" icon="solar:eye-closed-linear"></iconify-icon>
+                  </div>
+                </div>
+                <button class="btn" type="submit">Create Account</button>
+              </form>
+              <!-- ADD: Logged-in screen -->
+              <section id="account" class="panel" aria-live="polite">
+                <div class="row">
+                  <label class="shh">Welcome</label>
+                  <div class="form" style="justify-content: space-between;">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <iconify-icon icon="solar:user-linear"></iconify-icon>
+                      <span id="acct_welcome">Welcome</span>
+                    </div>
+                    <button class="btn alt" id="signout" type="button">
+                      <iconify-icon icon="solar:logout-3-linear"></iconify-icon> Sign Out
+                    </button>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <label class="shh">Email</label>
+                  <div class="form">
+                    <iconify-icon icon="solar:letter-linear"></iconify-icon>
+                    <input id="acc_email" type="text" readonly>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <label class="shh">Password</label>
+                  <div class="form">
+                    <iconify-icon icon="solar:shield-keyhole-linear"></iconify-icon>
+                    <input id="pass" type="password" readonly placeholder="password not stored">
+                    <iconify-icon id="acc_toggle" class="toggle-eye" icon="solar:eye-closed-linear"></iconify-icon>
+                  </div>
+                  <span class="shh">Don't ever share your password with anyone. This is here for testing
+                    purposes.</span>
+                </div>
+              </section>
+
+              <div class="msg" id="msg">
+                <iconify-icon id="toastIcon" icon="line-md:information-twotone"></iconify-icon>
+                <span id="msgtxt">Message</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="scripts.js"></script>
+
+</body>
+
+</html> `
